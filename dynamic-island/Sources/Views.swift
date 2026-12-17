@@ -216,7 +216,7 @@ extension IslandModel {
 
 // MARK: Collapsed
 
-/// The icon's shaded fox, which stands in for the marks while nothing needs one.
+/// The icon's shaded fish, which stands in for the marks while nothing needs one.
 struct BrandFox: View {
   var size: CGFloat = Metrics.wingMark
   private static let image = Data(base64Encoded: brandFoxPNG).flatMap { NSImage(data: $0) }
@@ -250,20 +250,20 @@ struct CountBadge: View {
   }
 }
 
-/// The marks of the group the island is about, or the fox.
+/// The marks of the group the island is about, or the fish.
 struct LeadMarks: View {
   let collapsed: Collapsed?
   var size: CGFloat = Metrics.wingMark
   var overlap: CGFloat = Metrics.markOverlap
-  var showBrandName = false
+  var brandName: String?
 
   var body: some View {
     if let agents = collapsed?.agents, !agents.isEmpty {
       MarkStack(agents: agents, size: size, overlap: overlap)
-    } else if showBrandName {
+    } else if let brandName {
       HStack(spacing: 7) {
         BrandFox(size: size)
-        Text("Yuyu Code")
+        Text(brandName)
           .font(Fonts.ui(12, .semibold))
           .foregroundColor(Theme.quote)
           .lineLimit(1)
@@ -624,7 +624,7 @@ struct PanelContent: View {
           } else {
             LeadMarks(
               collapsed: model.collapsed, size: Metrics.headerMark, overlap: 5.2,
-              showBrandName: true)
+              brandName: model.store.locale.hasPrefix("zh") ? "鱼鱼 Code" : "Yuyu Code")
           }
           if let signal = model.collapsed?.signal {
             SignalView(signal: signal, size: 13, reduceMotion: model.reduceMotion)
@@ -642,7 +642,7 @@ struct PanelContent: View {
       .padding(.horizontal, Metrics.panelRail)
       .frame(height: model.headerHeight)
       .contentShape(Rectangle())
-      // The bare top of the island opens Kettu itself.
+      // The bare top of the island opens Yuyu Code itself.
       .onTapGesture { model.open(row: nil) }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(model.text("openKettu"))
@@ -672,7 +672,7 @@ struct PanelContent: View {
 /// While a request waits, the panel is that card alone, the one thing the user has to do; answered,
 /// its word shows for a moment and the next card or the list follows. The list is the sessions as
 /// the sidebar lists them, a few with the rest folded into one line, then the way to a new session
-/// or Kettu.
+/// or Yuyu Code.
 struct PanelBody: View {
   @ObservedObject var model: IslandModel
   /// 隐式预测量阶段设为 true，冻结内部循环动画避免无意义帧提交。
@@ -723,7 +723,7 @@ struct PanelBody: View {
   }
 }
 
-/// The sessions past the list's few, folded into one line that opens Kettu.
+/// The sessions past the list's few, folded into one line that opens Yuyu Code.
 struct MoreRow: View {
   @ObservedObject var model: IslandModel
   let count: Int
@@ -750,7 +750,7 @@ struct MoreRow: View {
   }
 }
 
-/// A notice under the sessions: Kettu's update with Restart, the agents' updates, or the fullest
+/// A notice under the sessions: Yuyu Code's update with Restart, the agents' updates, or the fullest
 /// plan limit window. Its button acts in place; a click anywhere else on it does the same.
 struct NoticeRow: View {
   @ObservedObject var model: IslandModel
@@ -1164,7 +1164,7 @@ struct CacheRing: View {
   }
 }
 
-/// A new session, and Kettu itself.
+/// A new session, and Yuyu Code itself.
 struct PanelFooter: View {
   @ObservedObject var model: IslandModel
 

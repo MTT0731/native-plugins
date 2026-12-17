@@ -110,11 +110,11 @@ struct IslandMeter: Codable, Equatable {
   let level: String?
 }
 
-/// One line under the sessions about Kettu itself: its update, the agents' updates, a plan limit.
+/// One line under the sessions about Yuyu Code itself: its update, the agents' updates, a plan limit.
 struct IslandNotice: Codable, Equatable {
   let key: String
   let kind: String
-  /// Empty for Kettu's own, which leads with the fox.
+  /// Empty for Yuyu Code's own, which leads with the fish.
   let marks: [IslandMark]
   let title: String
   let detail: String?
@@ -122,7 +122,7 @@ struct IslandNotice: Codable, Equatable {
   let trailing: String?
   /// "warn" for restrained secondary-pool exhaustion hints; nil or "muted" draws muted time text.
   let trailingTone: String?
-  /// A button that acts in place; nil when a click opens Kettu instead.
+  /// A button that acts in place; nil when a click opens Yuyu Code instead.
   let button: String?
   let link: String?
 }
@@ -181,7 +181,7 @@ enum HelperMessage {
   case ready
   case answer(id: String, request: String, option: String)
   case open(row: String?)
-  /// What a request belongs to, its session or its task, to answer it in Kettu.
+  /// What a request belongs to, its session or its task, to answer it in Yuyu Code.
   case openRequest(String)
   /// A notice's button or row, or a pop's action.
   case notice(String)

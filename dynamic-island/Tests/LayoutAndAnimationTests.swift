@@ -58,10 +58,10 @@ struct IslandTestRunner {
     testPillShapeAndStyleProtocol()
 
     if failed > 0 {
-      fputs("kettu-island tests failed: \(failed) failed, \(passed) passed\n", stderr)
+      fputs("yuyu-island tests failed: \(failed) failed, \(passed) passed\n", stderr)
       exit(1)
     }
-    print("kettu-island tests passed: \(passed) assertions")
+    print("yuyu-island tests passed: \(passed) assertions")
   }
 
   /// 1. 验证收起与通知态紧贴胶囊尺寸，面积显著收敛，展开态保留完整阴影边距。

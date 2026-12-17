@@ -904,7 +904,7 @@ impl PlatformBackend for MacOsBackend {
         let did_bg = Arc::clone(&cursor_display_id);
         let en_bg = Arc::clone(&cursor_enabled);
         let _ = std::thread::Builder::new()
-            .name("kettu-rd-macos-cursor".into())
+            .name("yuyu-rd-macos-cursor".into())
             .spawn(move || {
                 let mut last: Option<(i32, i32, bool, CursorShape)> = None;
                 while !stop_bg.load(Ordering::Relaxed) {

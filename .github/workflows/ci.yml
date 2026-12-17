@@ -35,8 +35,8 @@ jobs:
           node dynamic-island/test.mjs
       - name: Build the universal binary
         run: |
-          node dynamic-island/build.mjs release --universal --name kettu-island-darwin-universal
-          lipo -info release/kettu-island-darwin-universal
+          node dynamic-island/build.mjs release --universal --name yuyu-island-darwin-universal
+          lipo -info release/yuyu-island-darwin-universal
 
   remote-desktop:
     name: Remote Desktop (${{ matrix.name }})
@@ -48,11 +48,11 @@ jobs:
         include:
           - name: macOS
             runner: macos-15
-            binary: kettu-remote-desktop-darwin-universal
+            binary: yuyu-remote-desktop-darwin-universal
             flags: --universal
           - name: Windows x64
             runner: windows-latest
-            binary: kettu-remote-desktop-win32-x64.exe
+            binary: yuyu-remote-desktop-win32-x64.exe
             flags: ''
     steps:
       - uses: actions/checkout@v7

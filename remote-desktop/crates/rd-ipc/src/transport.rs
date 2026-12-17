@@ -508,7 +508,7 @@ impl StreamBusClient {
                     }
                     Err(err) => {
                         eprintln!(
-                            "[kettu-remote-desktop] refusing to encode invalid bus frame: {err}"
+                            "[yuyu-remote-desktop] refusing to encode invalid bus frame: {err}"
                         );
                     }
                 }
@@ -628,7 +628,7 @@ async fn dispatch_inbound_frame(
             }
             Err(err) => {
                 eprintln!(
-                    "[kettu-remote-desktop] malformed OPEN payload on stream {}: {err}",
+                    "[yuyu-remote-desktop] malformed OPEN payload on stream {}: {err}",
                     frame.stream_id
                 );
                 true

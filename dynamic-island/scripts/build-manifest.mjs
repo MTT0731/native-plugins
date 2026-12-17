@@ -1,27 +1,27 @@
 // @ts-check
 // Generates and Ed25519-signs the independent Tier 3 native plugin channel manifest (`manifest.json`,
-// schemaVersion 2) for `sh.kettu.dynamic-island`, decoupled from Kettu's main app version.
+// schemaVersion 2) for `sh.kettu.dynamic-island`, decoupled from Yuyu Code's main app version.
 //
-// Signing rules (matching `kettu/src/main/native-plugins/manifest.ts`):
-//   - Entry binary signature: sign("kettu-island\n" + binaryBytes, UPDATE_SIGNING_KEY)
+// Signing rules (matching `yuyu-code/src/main/native-plugins/manifest.ts`):
+//   - Entry binary signature: sign("yuyu-island\n" + binaryBytes, UPDATE_SIGNING_KEY)
 //   - Channel manifest signature: sign("kettu-native-plugin-channel-v1\n" + canonicalJson(unsigned), UPDATE_SIGNING_KEY)
 
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { releasePublicKey, signingLabel } from '../../release-key.mjs'
 
 export const CHANNEL_MANIFEST_SIGNING_DOMAIN = 'kettu-native-plugin-channel-v1\n'
 export const CHANNEL_SCHEMA_VERSION = 2
-export const DEFAULT_RELEASE_PUBLIC_KEY = 'mbjyfCLJHNberjr8TWr/k/YbSXQTTchNtEYaGqfS21I='
 export const DEFAULT_MIRROR_BASE_URL = 'https://yuyu-code-download.anzhiyu.com/native-plugins'
-export const DEFAULT_GITHUB_RELEASES_BASE_URL = 'https://github.com/KettuAI/plugins/releases/download'
-export const DEFAULT_SIGNING_IDENTITY = 'KettuAI · Team 5PY8L3B2PV'
+export const DEFAULT_GITHUB_RELEASES_BASE_URL = 'https://github.com/yuyu-works/native-plugins/releases/download'
+export const DEFAULT_SIGNING_IDENTITY = 'Yuyu Code · Team 6HR7NG45WU'
 const SAFE_VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]{1,64})?$/
 const MAX_RETAINED_RELEASES = 8
 
 /**
- * Recursive deterministic JSON serialization matching Kettu's client verifier byte-for-byte.
+ * Recursive deterministic JSON serialization matching Yuyu Code's client verifier byte-for-byte.
  *
  * @param {unknown} value
  * @returns {string}
@@ -100,7 +100,7 @@ export function buildAndSignChannelManifest(options) {
   if (privateKey.asymmetricKeyType !== 'ed25519') {
     throw new Error('UPDATE_SIGNING_KEY must be an Ed25519 private key')
   }
-  const publicKey = toEd25519PublicKey(options.publicKeyRawBase64 ?? DEFAULT_RELEASE_PUBLIC_KEY)
+  const publicKey = toEd25519PublicKey(options.publicKeyRawBase64 ?? releasePublicKey())
 
   const binaryBytes = readFileSync(options.binaryPath)
   if (binaryBytes.length === 0) throw new Error(`Empty binary: ${options.binaryPath}`)
@@ -139,14 +139,14 @@ export function buildAndSignChannelManifest(options) {
     maxProtocolVersion: meta.maxProtocolVersion,
     ...(meta.minKettuVersion ? { minKettuVersion: meta.minKettuVersion } : {}),
     signature: binarySignature.toString('base64'),
-    signingIdentity: options.signingIdentity ?? DEFAULT_SIGNING_IDENTITY,
+    signingIdentity: signingLabel(options.signingIdentity, DEFAULT_SIGNING_IDENTITY),
     license: meta.license,
-    notarized: options.notarized ?? true,
+    notarized: options.notarized ?? false,
     locales: meta.locales,
     ...(meta.releaseNotes ? { releaseNotes: meta.releaseNotes } : {}),
   }
 
-  // Retain previous releases from older protocol windows so older Kettu versions stay supported.
+  // Retain previous releases from older protocol windows so older Yuyu Code versions stay supported.
   const retained = new Map()
   for (const prev of options.previousReleases ?? []) {
     if (
@@ -210,7 +210,7 @@ function parseArgs(argv) {
 if (import.meta.main) {
   try {
     const args = parseArgs(process.argv.slice(2))
-    let notarized = true
+    let notarized = false
     let signingIdentity = DEFAULT_SIGNING_IDENTITY
     if (args.meta && existsSync(args.meta)) {
       const signMeta = JSON.parse(readFileSync(args.meta, 'utf8'))

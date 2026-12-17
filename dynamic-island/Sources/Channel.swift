@@ -1,6 +1,6 @@
 import Foundation
 
-/// Logs go to stderr, which main writes into Kettu's log.
+/// Logs go to stderr, which main writes into Yuyu Code's log.
 func log(_ text: String) {
   FileHandle.standardError.write(Data("\(text)\n".utf8))
 }

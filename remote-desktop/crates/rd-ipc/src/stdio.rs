@@ -65,7 +65,7 @@ pub fn read_stdio_lines() -> mpsc::Receiver<HostStdioMessage> {
                             }
                         }
                         Err(err) => {
-                            eprintln!("[kettu-remote-desktop] ignoring malformed stdio JSON: {err}");
+                            eprintln!("[yuyu-remote-desktop] ignoring malformed stdio JSON: {err}");
                         }
                     }
                 }

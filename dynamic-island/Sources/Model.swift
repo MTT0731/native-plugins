@@ -240,7 +240,7 @@ struct Pop: Equatable {
   let kind: String
   let title: String
   let body: String
-  /// Whose mark leads a pop with no row; nil for Kettu's fox.
+  /// Whose mark leads a pop with no row; nil for Yuyu Code's fish.
   let mark: IslandMark?
   /// A plan limit window's use, for its ring.
   let percent: Double?
@@ -257,8 +257,8 @@ enum Fact: Equatable {
   case word(String)
 }
 
-/// What the collapsed island shows: who it is about, the marks of its most urgent group or Kettu's
-/// fox for a task's request, that group's signal and one fact, and the title of the session it is
+/// What the collapsed island shows: who it is about, the marks of its most urgent group or Yuyu Code's
+/// fish for a task's request, that group's signal and one fact, and the title of the session it is
 /// about where no notch is in the way.
 struct Collapsed: Equatable {
   let agents: [IslandAgent]
@@ -328,7 +328,7 @@ final class IslandModel: ObservableObject {
 
   var rows: [IslandRow] { store.order.compactMap { store.rows[$0] } }
 
-  /// The sessions the list shows, in main's order; the rest fold into one line that opens Kettu.
+  /// The sessions the list shows, in main's order; the rest fold into one line that opens Yuyu Code.
   var listRows: [IslandRow] { Array(rows.prefix(Metrics.listRows)) }
 
   /// While a request waits, or the word on one just answered shows, the panel is that card alone.
@@ -337,7 +337,7 @@ final class IslandModel: ObservableObject {
 
   var requests: [IslandRequest] { store.requestOrder.compactMap { store.requests[$0] } }
 
-  /// Kettu's update, the agents' updates and the fullest plan limit, under the sessions.
+  /// Yuyu Code's update, the agents' updates and the fullest plan limit, under the sessions.
   var notices: [IslandNotice] { store.notices }
 
   func row(_ key: String?) -> IslandRow? { key.flatMap { store.rows[$0] } }
@@ -526,8 +526,8 @@ final class IslandModel: ObservableObject {
 
   /// The most urgent group decides what the collapsed island shows: waiting, failed, running,
   /// done, limited, and with none of them nil, so the island shrinks into the notch. Failed, done
-  /// and limited rows mark it until the user opens the island, or reads a turn in Kettu, so a turn
-  /// that ended while a Kettu window was in front, which pops nothing, still shows. The fact beside
+  /// and limited rows mark it until the user opens the island, or reads a turn in Yuyu Code, so a turn
+  /// that ended while a Yuyu Code window was in front, which pops nothing, still shows. The fact beside
   /// the signal: a count past one, the running session's plan, the minutes stuck or the reset.
   private static func collapse(_ rows: [IslandRow], model: IslandModel) -> Collapsed? {
     func agents(_ list: [IslandRow]) -> [IslandAgent] {
@@ -541,7 +541,7 @@ final class IslandModel: ObservableObject {
     let waiting = rows.filter { $0.status == "waiting" || $0.status == "sign_in" }
     if !waiting.isEmpty || model.taskRequests > 0 {
       let count = max(model.store.summary.waiting, waiting.count + model.taskRequests)
-      // It names what opening it shows: the first request's session, or a task's fox and title.
+      // It names what opening it shows: the first request's session, or a task's fish and title.
       let first = model.requests.first
       let lead = first.map { model.row($0.row) } ?? waiting.first
       return Collapsed(
@@ -790,7 +790,7 @@ final class IslandModel: ObservableObject {
     collapse()
   }
 
-  /// A pop of Kettu's own goes where it is about; a session's opens the island at its list.
+  /// A pop of Yuyu Code's own goes where it is about; a session's opens the island at its list.
   func tapPop() {
     if let action = pop?.action {
       act(action)

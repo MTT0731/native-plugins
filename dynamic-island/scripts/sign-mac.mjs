@@ -26,10 +26,11 @@ export function parseDeveloperIdIdentity(output) {
  * @returns {string}
  */
 export function formatSigningIdentity(identityName) {
-  const trimmed = identityName.replace(/^Developer ID Application:\s*/i, '').trim()
-  const match = /^(.+?)\s*\(([A-Z0-9]{10})\)$/.exec(trimmed)
-  if (match) return `${match[1].trim()} · Team ${match[2]}`
-  return trimmed || identityName
+  // The certificate holder's name must never appear in logs or release metadata.
+  if (!/^Developer ID Application: .+ \(6HR7NG45WU\)$/.test(identityName.trim())) {
+    throw new Error('Expected a Developer ID Application certificate for team 6HR7NG45WU')
+  }
+  return 'Yuyu Code · Team 6HR7NG45WU'
 }
 
 /** @param {string} rawLink */
@@ -113,7 +114,7 @@ function signAndNotarizeBinary(binaryPath, env) {
     throw new Error('MAC_SIGNED=true requires CSC_LINK and CSC_KEY_PASSWORD')
   }
 
-  const workDir = mkdtempSync(join(tmpdir(), 'kettu-island-sign-'))
+  const workDir = mkdtempSync(join(tmpdir(), 'yuyu-island-sign-'))
   const keychainPath = join(workDir, 'signing.keychain-db')
   const keychainPass = randomBytes(24).toString('hex')
   const p12Path = join(workDir, 'cert.p12')
@@ -152,6 +153,7 @@ function signAndNotarizeBinary(binaryPath, env) {
     const identityOut = run('security', ['find-identity', '-v', '-p', 'codesigning', keychainPath])
     const identity = parseDeveloperIdIdentity(identityOut)
     if (!identity) throw new Error('Developer ID Application identity not found in temporary keychain')
+    const signingIdentity = formatSigningIdentity(identity.name)
 
     run('codesign', [
       '--force',
@@ -191,7 +193,6 @@ function signAndNotarizeBinary(binaryPath, env) {
       throw new Error(`Apple notarytool did not return Accepted:\n${notaryOut}`)
     }
 
-    const signingIdentity = formatSigningIdentity(identity.name)
     console.log(`[dynamic-island] Signed and notarized ${basename(binaryPath)} (${signingIdentity})`)
     return { notarized: true, signingIdentity }
   } finally {

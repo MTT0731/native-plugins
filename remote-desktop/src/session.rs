@@ -285,7 +285,7 @@ impl SessionManager {
                 Ok(msgs) => (viewer_key.clone(), msgs),
                 Err(err) => {
                     eprintln!(
-                        "[kettu-remote-desktop] control decode error on stream {stream_id}: {err}"
+                        "[yuyu-remote-desktop] control decode error on stream {stream_id}: {err}"
                     );
                     let _ = self
                         .bus
@@ -571,7 +571,7 @@ impl SessionManager {
         let state_for_input = Arc::clone(&input_state);
         let ctrl_for_input = ctrl_out_tx.clone();
         let _ = std::thread::Builder::new()
-            .name("kettu-rd-input".into())
+            .name("yuyu-rd-input".into())
             .spawn(move || {
                 let mut last_uipi_notice: Option<Instant> = None;
                 let mut last_perm_notice: Option<Instant> = None;
@@ -761,7 +761,7 @@ impl EncoderWorkerHandle {
         let in_flight_worker = Arc::clone(&in_flight);
 
         let _ = std::thread::Builder::new()
-            .name("kettu-rd-encode".into())
+            .name("yuyu-rd-encode".into())
             .spawn(move || {
                 let mut codec = VideoCodec::H264;
                 let mut target_w: u32 = 1280;
@@ -793,7 +793,7 @@ impl EncoderWorkerHandle {
                         Ok(sw) => (VideoCodec::H264, Some(Box::new(sw)), false),
                         Err(err) => {
                             eprintln!(
-                                "[kettu-remote-desktop] OpenH264 init error: {err}; falling back to JPEG"
+                                "[yuyu-remote-desktop] OpenH264 init error: {err}; falling back to JPEG"
                             );
                             let _ = ctrl_out_tx.try_send(PluginControlMessage::Notice {
                                 code: NoticeCode::EncoderFallback,
@@ -895,7 +895,7 @@ impl EncoderWorkerHandle {
                                         }
                                         Err(err) => {
                                             eprintln!(
-                                                "[kettu-remote-desktop] H.264 encode error: {err}"
+                                                "[yuyu-remote-desktop] H.264 encode error: {err}"
                                             );
                                             if enc.is_hardware() {
                                                 drop(encoder.take());
