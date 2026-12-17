@@ -1,4 +1,4 @@
-//! Build script for `kettu-remote-desktop`.
+//! Build script for `yuyu-remote-desktop`.
 //! On macOS, compiles `native/macos/KettuRDBridge.swift` into a static archive and links Apple
 //! frameworks (ScreenCaptureKit, VideoToolbox, CoreGraphics, ImageIO, AppKit) and Swift runtime.
 
@@ -9,7 +9,60 @@ fn main() {
     let target_os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if target_os == "macos" {
         build_macos_swift_bridge();
+    } else if target_os == "windows"
+        && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+    {
+        build_windows_resources();
     }
+}
+
+fn build_windows_resources() {
+    use std::{env, fs, path::PathBuf, process::Command};
+
+    println!("cargo:rerun-if-changed=native/windows/remote-desktop.rc");
+    println!("cargo:rerun-if-changed=native/windows/yuyu.ico");
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    let rc = out.join("remote-desktop.rc");
+    let res = out.join("remote-desktop.res");
+    let version = env!("CARGO_PKG_VERSION");
+    let numbers = format!(
+        "{},{},{},0",
+        env!("CARGO_PKG_VERSION_MAJOR"),
+        env!("CARGO_PKG_VERSION_MINOR"),
+        env!("CARGO_PKG_VERSION_PATCH"),
+    );
+    let source = include_str!("native/windows/remote-desktop.rc")
+        .replace("@VERSION_NUMBERS@", &numbers)
+        .replace("@VERSION@", version);
+    fs::write(&rc, source).expect("write version resource");
+
+    // Outside a Developer Command Prompt, the SDK tools may not be on PATH.
+    let sdk = PathBuf::from(env::var_os("ProgramFiles(x86)").unwrap_or_default())
+        .join("Windows Kits/10/bin");
+    let compiler = env::split_paths(&env::var_os("PATH").unwrap_or_default())
+        .map(|dir| dir.join("rc.exe"))
+        .find(|file| file.is_file())
+        .or_else(|| {
+            fs::read_dir(sdk)
+                .ok()?
+                .flatten()
+                .map(|entry| entry.path().join("x64/rc.exe"))
+                .filter(|file| file.is_file())
+                .max()
+        })
+        .expect("Install the Windows SDK for rc.exe");
+    let status = Command::new(compiler)
+        .current_dir("native/windows")
+        .arg("/fo")
+        .arg(&res)
+        .arg(rc)
+        .status()
+        .expect("run rc.exe");
+    assert!(status.success(), "failed to compile Windows resources");
+    println!(
+        "cargo:rustc-link-arg-bin=yuyu-remote-desktop={}",
+        res.display()
+    );
 }
 
 fn build_macos_swift_bridge() {
@@ -64,7 +117,10 @@ fn build_macos_swift_bridge() {
         ])
         .status()
         .expect("Failed to execute `ar`");
-    assert!(ar_status.success(), "ar rcs failed creating libkettu_rd_macos.a");
+    assert!(
+        ar_status.success(),
+        "ar rcs failed creating libkettu_rd_macos.a"
+    );
 
     println!("cargo:rustc-link-search=native={}", out_dir.display());
     println!("cargo:rustc-link-lib=static=kettu_rd_macos");

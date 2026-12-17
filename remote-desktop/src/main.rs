@@ -1,6 +1,6 @@
-//! `kettu-remote-desktop`: Official Tier 3 native remote desktop engine plugin for Kettu.
+//! `yuyu-remote-desktop`: Official Tier 3 native remote desktop engine plugin for Yuyu Code.
 //!
-//! Talks to Kettu's main host process over:
+//! Talks to Yuyu Code's main host process over:
 //! 1. Line-delimited stdio JSON (`kettu.handshake`, `rd.ready`, `rd.state`, `rd.probe`,
 //!    `rd.requestPermission`, `rd.disconnectAll`, `quit`)
 //! 2. Local `0600` Stream Bus binary socket (`KS` v1) carrying `rd/control` and `rd/video` channels.
@@ -53,7 +53,7 @@ fn main() {
         // thread services the Cocoa/CoreFoundation runloop until async_main exits.
         platform::macos::init_main_thread();
         let worker = std::thread::Builder::new()
-            .name("kettu-rd-runtime".into())
+            .name("yuyu-rd-runtime".into())
             .spawn(|| {
                 let _stop_guard = MainLoopStopGuard;
                 let rt = tokio::runtime::Builder::new_multi_thread()
@@ -109,13 +109,13 @@ async fn async_main() {
                     } => {
                         if protocol_version != PLUGIN_PROTOCOL_VERSION {
                             eprintln!(
-                                "[kettu-remote-desktop] unsupported protocolVersion {protocol_version} (expected {PLUGIN_PROTOCOL_VERSION})"
+                                "[yuyu-remote-desktop] unsupported protocolVersion {protocol_version} (expected {PLUGIN_PROTOCOL_VERSION})"
                             );
                             break;
                         }
                         if plugin_id != PLUGIN_ID {
                             eprintln!(
-                                "[kettu-remote-desktop] unexpected pluginId {plugin_id} (expected {PLUGIN_ID})"
+                                "[yuyu-remote-desktop] unexpected pluginId {plugin_id} (expected {PLUGIN_ID})"
                             );
                             break;
                         }
@@ -131,7 +131,7 @@ async fn async_main() {
                                 }
                                 Err(err) => {
                                     eprintln!(
-                                        "[kettu-remote-desktop] failed to connect stream bus at {}: {err}",
+                                        "[yuyu-remote-desktop] failed to connect stream bus at {}: {err}",
                                         sb.socket_path
                                     );
                                     break;

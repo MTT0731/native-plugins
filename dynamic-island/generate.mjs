@@ -1,7 +1,7 @@
 // @ts-check
 // Reads the self-contained static asset snapshot under `dynamic-island/assets/`
-// (exported from Kettu via `kettu/tools/build/export-island-assets.mjs`) and emits
-// `Generated.swift` with zero dependency on React, Electron, or the Kettu main repo.
+// (exported from Yuyu Code via `yuyu-code/tools/build/export-island-assets.mjs`) and emits
+// `Generated.swift` with zero dependency on React, Electron, or the Yuyu Code main repo.
 
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'

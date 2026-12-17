@@ -1,4 +1,4 @@
-//! Exact binary framing for the Kettu local Stream Bus (`KS` v1).
+//! Exact binary framing for the Yuyu Code local Stream Bus (`KS` v1).
 
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};

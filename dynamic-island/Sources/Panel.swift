@@ -4,7 +4,7 @@ import QuartzCore
 import SwiftUI
 
 /// The island's window: borderless, above the menu bar, on every Space and over full-screen apps.
-/// It never activates Kettu, and takes the keyboard only while the user opened it with a click.
+/// It never activates Yuyu Code, and takes the keyboard only while the user opened it with a click.
 final class IslandPanel: NSPanel {
   var keyable = false
 

@@ -204,7 +204,7 @@ fn default_local_cursor() -> bool {
     true
 }
 
-/// Messages sent from the Kettu Host to the plugin over `rd/control`.
+/// Messages sent from the Yuyu Code Host to the plugin over `rd/control`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum HostControlMessage {
@@ -258,7 +258,7 @@ pub enum HostControlMessage {
     InputReleaseAll,
 }
 
-/// Messages sent from the plugin to the Kettu Host over `rd/control`.
+/// Messages sent from the plugin to the Yuyu Code Host over `rd/control`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum PluginControlMessage {

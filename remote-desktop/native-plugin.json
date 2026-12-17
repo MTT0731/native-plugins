@@ -2,7 +2,7 @@
   "id": "sh.kettu.remote-desktop",
   "name": "Remote Desktop",
   "version": "1.1.2",
-  "publisher": "@kettu-labs",
+  "publisher": "@yuyu-works",
   "official": true,
   "runtimeTier": 3,
   "category": "desktop",
@@ -11,19 +11,19 @@
   "permissions": ["remote.hosts", "remote.stream", "desktop.control"],
   "platforms": ["darwin", "win32"],
   "arches": ["arm64", "x64"],
-  "binaryName": "kettu-remote-desktop",
+  "binaryName": "yuyu-remote-desktop",
   "assets": {
     "darwin": {
       "platforms": ["darwin"],
       "arches": ["arm64", "x64"],
-      "binaryName": "kettu-remote-desktop",
-      "assetName": "kettu-remote-desktop-darwin-universal"
+      "binaryName": "yuyu-remote-desktop",
+      "assetName": "yuyu-remote-desktop-darwin-universal"
     },
     "win32": {
       "platforms": ["win32"],
       "arches": ["x64"],
-      "binaryName": "kettu-remote-desktop.exe",
-      "assetName": "kettu-remote-desktop-win32-x64.exe"
+      "binaryName": "yuyu-remote-desktop.exe",
+      "assetName": "yuyu-remote-desktop-win32-x64.exe"
     }
   },
   "minProtocolVersion": 4,

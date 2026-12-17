@@ -1,9 +1,9 @@
 import AppKit
 
-// kettu-island: the Dynamic Island's helper, started by Kettu's main process. It keeps the view
+// yuyu-island: the Dynamic Island's helper, started by Yuyu Code's main process. It keeps the view
 // main sends in step, draws it in the notch and sends back what the user does there.
 //
-// KETTU_ISLAND_DEBUG, which only a development run of Kettu passes on, is a comma-separated list:
+// KETTU_ISLAND_DEBUG, which only a development run of Yuyu Code passes on, is a comma-separated list:
 //   log            log the view after each message
 //   answer=STYLE   answer each new request once with its first option of STYLE, such as allow_once
 //   expand         say the island was expanded once the first view arrived
@@ -115,11 +115,11 @@ func handle(_ line: Data) {
     store.hello(message)
     controller.setStyle(store.style)
     if let version = message.protocolVersion, version != islandProtocol {
-      log("Kettu speaks protocol \(version), this helper \(islandProtocol)")
+      log("Yuyu Code speaks protocol \(version), this helper \(islandProtocol)")
     }
     ready = true
     channel.send(.ready)
-    log("Ready for Kettu \(message.version ?? "?") in \(store.locale), \(store.colorMode), style \(store.style.rawValue)")
+    log("Ready for Yuyu Code \(message.version ?? "?") in \(store.locale), \(store.colorMode), style \(store.style.rawValue)")
   case "view":
     guard ready else { return }
     store.view(message)
@@ -142,7 +142,7 @@ func handle(_ line: Data) {
       channel.send(.resync)
     }
   case "pop":
-    log("Pop \(message.kind ?? "?") for \(message.row ?? "Kettu"): \(message.title ?? "")")
+    log("Pop \(message.kind ?? "?") for \(message.row ?? "Yuyu Code"): \(message.title ?? "")")
     model.pop(message)
   case "answered":
     let result = message.result ?? "?"
@@ -176,7 +176,7 @@ func handle(_ line: Data) {
     default: log("Unknown debug action \(message.kind ?? "?")")
     }
   case "quit":
-    log("Kettu asked the helper to quit")
+    log("Yuyu Code asked the helper to quit")
     leave()
   default:
     log("Ignored a \(message.type) message")

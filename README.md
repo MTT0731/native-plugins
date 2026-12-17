@@ -5,7 +5,7 @@
 - **灵动岛**（`dynamic-island/`，macOS）：在刘海、药丸屏或菜单栏中间显示会话进度、卡住提醒和套餐额度，审批直接在上面点。用 Swift 写的。
 - **远程桌面**（`remote-desktop/`，macOS 和 Windows）：把电脑屏幕串流到配对的手机上，再把手机上的键盘、鼠标和输入法输入传回电脑。用 Rust 写的，macOS 上另有一个 Swift 桥。
 
-鱼鱼 Code 在用户装上插件时下载编译好的二进制。这里的代码改自 Kettu 的 [KettuAI/plugins](https://github.com/KettuAI/plugins)，来源和改动见 `NOTICE.md`。各插件目录里的 README 是 Kettu 原来的说明，讲的是在 Kettu 里怎么用。插件 ID（`sh.kettu.*`）、二进制名（`kettu-island`、`kettu-remote-desktop`）和协议里的名字是客户端认的，照旧没改。
+鱼鱼 Code 在用户装上插件时下载编译好的二进制。这里的代码改自 Kettu 的 [KettuAI/plugins](https://github.com/KettuAI/plugins)，来源和改动见 `NOTICE.md`。两个程序分别叫 `yuyu-island` 和 `yuyu-remote-desktop`。为保持兼容，插件 ID（`sh.kettu.*`）、协议标识和环境变量名保持不变。
 
 ## 编译和测试
 
@@ -15,12 +15,12 @@
 # 灵动岛
 node --test test/dynamic-island.test.mjs
 node dynamic-island/test.mjs
-node dynamic-island/build.mjs dynamic-island/out --universal --name kettu-island-darwin-universal
+node dynamic-island/build.mjs dynamic-island/out --universal --name yuyu-island-darwin-universal
 
 # 远程桌面
 (cd remote-desktop && cargo test --workspace)
 node remote-desktop/build.mjs remote-desktop/out
-KETTU_RD_BIN=remote-desktop/out/kettu-remote-desktop \
+KETTU_RD_BIN=remote-desktop/out/yuyu-remote-desktop \
   node --test test/remote-desktop.test.mjs test/remote-desktop-notices.test.mjs
 ```
 
@@ -30,7 +30,7 @@ KETTU_RD_BIN=remote-desktop/out/kettu-remote-desktop \
 
 两个插件都按 AGPL-3.0-only 发布（`LICENSE`）。
 
-远程桌面从源码编译思科的 OpenH264（BSD-2-Clause），静态链接进二进制。OpenH264 和所用 Rust crate 的许可都在 `remote-desktop/THIRD_PARTY_NOTICES.md`，二进制运行 `kettu-remote-desktop --licenses` 也会打印出来。灵动岛里几个智能体标志的许可在 `dynamic-island/assets/MARKS-LICENSES.txt`。
+远程桌面从源码编译思科的 OpenH264（BSD-2-Clause），静态链接进二进制。OpenH264 和所用 Rust crate 的许可都在 `remote-desktop/THIRD_PARTY_NOTICES.md`，二进制运行 `yuyu-remote-desktop --licenses` 也会打印出来。灵动岛里几个智能体标志的许可在 `dynamic-island/assets/MARKS-LICENSES.txt`。
 
 ## 问题和改动
 
@@ -38,4 +38,4 @@ KETTU_RD_BIN=remote-desktop/out/kettu-remote-desktop \
 
 ## English
 
-The source of Yuyu Code's two native plugins: Dynamic Island (`dynamic-island/`, macOS, Swift) and Remote Desktop (`remote-desktop/`, macOS and Windows, Rust). They are modified from Kettu's [KettuAI/plugins](https://github.com/KettuAI/plugins); see `NOTICE.md`. The commands above build and test them. Both are licensed under AGPL-3.0-only. Remote Desktop links in OpenH264, compiled from source; its BSD-2-Clause license and those of the Rust crates are in `remote-desktop/THIRD_PARTY_NOTICES.md`, which `kettu-remote-desktop --licenses` prints. This repository follows Yuyu Code's internal one and is updated with each release; issues are welcome.
+The source of Yuyu Code's two native plugins: Dynamic Island (`dynamic-island/`, macOS, Swift) and Remote Desktop (`remote-desktop/`, macOS and Windows, Rust). They are modified from Kettu's [KettuAI/plugins](https://github.com/KettuAI/plugins); see `NOTICE.md`. The commands above build and test them. Both are licensed under AGPL-3.0-only. Remote Desktop links in OpenH264, compiled from source; its BSD-2-Clause license and those of the Rust crates are in `remote-desktop/THIRD_PARTY_NOTICES.md`, which `yuyu-remote-desktop --licenses` prints. This repository follows Yuyu Code's internal one and is updated with each release; issues are welcome.

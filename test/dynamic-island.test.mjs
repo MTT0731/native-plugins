@@ -11,18 +11,20 @@ import {
   CHANNEL_SCHEMA_VERSION,
   canonicalJson,
 } from '../dynamic-island/scripts/build-manifest.mjs'
-import { resolveNotaryKeyPath } from '../dynamic-island/scripts/sign-mac.mjs'
+import { formatSigningIdentity, resolveNotaryKeyPath } from '../dynamic-island/scripts/sign-mac.mjs'
 
 const ISLAND_DIR = path.resolve(import.meta.dirname, '..', 'dynamic-island')
 
 test('dynamic-island native-plugin.json and Swift helperVersion stay in sync', () => {
   const meta = JSON.parse(readFileSync(path.join(ISLAND_DIR, 'native-plugin.json'), 'utf8'))
   assert.equal(meta.id, 'sh.kettu.dynamic-island')
+  assert.equal(meta.publisher, '@yuyu-works')
+  assert.equal(meta.minKettuVersion, '0.1.0')
   assert.equal(meta.runtimeTier, 3)
   assert.match(meta.version, /^\d+\.\d+\.\d+$/)
   assert.deepEqual(meta.platforms, ['darwin'])
-  assert.equal(meta.binaryName, 'kettu-island')
-  assert.equal(meta.assetName, 'kettu-island-darwin-universal')
+  assert.equal(meta.binaryName, 'yuyu-island')
+  assert.equal(meta.assetName, 'yuyu-island-darwin-universal')
   assert.equal(typeof meta.minProtocolVersion, 'number')
   assert.equal(typeof meta.maxProtocolVersion, 'number')
   assert.ok(meta.minProtocolVersion <= meta.maxProtocolVersion)
@@ -42,7 +44,7 @@ test('dynamic-island native-plugin.json and Swift helperVersion stay in sync', (
   )
 })
 
-test('dynamic-island static asset snapshot generates valid Swift tables without Kettu main repo', () => {
+test('dynamic-island static asset snapshot generates valid Swift tables without Yuyu Code main repo', () => {
   const assetsDir = path.join(ISLAND_DIR, 'assets')
   assert.ok(existsSync(path.join(assetsDir, 'tokens.json')))
   assert.ok(existsSync(path.join(assetsDir, 'brand-fox.png')))
@@ -64,9 +66,9 @@ test('dynamic-island channel manifest builder signs with Ed25519 and retains pri
     'base64url',
   ).toString('base64')
 
-  const work = mkdtempSync(path.join(tmpdir(), 'kettu-di-manifest-'))
+  const work = mkdtempSync(path.join(tmpdir(), 'yuyu-di-manifest-'))
   try {
-    const binPath = path.join(work, 'kettu-island-darwin-universal')
+    const binPath = path.join(work, 'yuyu-island-darwin-universal')
     const binBytes = Buffer.from('fake-universal-mach-o-binary')
     writeFileSync(binPath, binBytes)
 
@@ -82,16 +84,25 @@ test('dynamic-island channel manifest builder signs with Ed25519 and retains pri
     assert.equal(v1.pluginId, 'sh.kettu.dynamic-island')
     assert.equal(v1.releases.length, 1)
     assert.equal(v1.releases[0].version, '1.0.0')
+    assert.equal(v1.releases[0].signingIdentity, 'Yuyu Code · Team 6HR7NG45WU')
+    assert.ok(
+      verify(
+        null,
+        Buffer.concat([Buffer.from('yuyu-island\n'), binBytes]),
+        publicKey,
+        Buffer.from(v1.releases[0].signature, 'base64'),
+      ),
+    )
     assert.equal(
       v1.releases[0].urls.mirror,
-      'https://yuyu-code-download.anzhiyu.com/native-plugins/sh.kettu.dynamic-island/v1.0.0/kettu-island-darwin-universal',
+      'https://yuyu-code-download.anzhiyu.com/native-plugins/sh.kettu.dynamic-island/v1.0.0/yuyu-island-darwin-universal',
     )
     assert.equal(
       v1.releases[0].urls.github,
-      'https://github.com/KettuAI/plugins/releases/download/dynamic-island-v1.0.0/kettu-island-darwin-universal',
+      'https://github.com/yuyu-works/native-plugins/releases/download/dynamic-island-v1.0.0/yuyu-island-darwin-universal',
     )
 
-    // Verify channel signature using the same domain prefix Kettu client verifies.
+    // Verify channel signature using the same domain prefix Yuyu Code client verifies.
     const { signature, ...unsigned } = v1
     const payload = Buffer.from(`${CHANNEL_MANIFEST_SIGNING_DOMAIN}${canonicalJson(unsigned)}`, 'utf8')
     assert.equal(verify(null, payload, publicKey, Buffer.from(signature, 'base64url')), true)
@@ -114,8 +125,16 @@ test('dynamic-island channel manifest builder signs with Ed25519 and retains pri
   }
 })
 
+test('dynamic-island sign-mac only publishes the team label and rejects other teams', () => {
+  assert.equal(
+    formatSigningIdentity('Developer ID Application: Example Publisher (6HR7NG45WU)'),
+    'Yuyu Code · Team 6HR7NG45WU',
+  )
+  assert.throws(() => formatSigningIdentity('Developer ID Application: Test (1234567890)'))
+})
+
 test('dynamic-island sign-mac resolves raw PEM, base64 PEM, and file paths for notarytool', () => {
-  const work = mkdtempSync(path.join(tmpdir(), 'kettu-di-p8-'))
+  const work = mkdtempSync(path.join(tmpdir(), 'yuyu-di-p8-'))
   try {
     const samplePem = '-----BEGIN PRIVATE KEY-----\nTESTKEYDATA\n-----END PRIVATE KEY-----'
 

@@ -1,8 +1,8 @@
 // @ts-check
-// Standalone builder for Kettu Remote Desktop (`sh.kettu.remote-desktop`).
+// Standalone builder for Yuyu Code Remote Desktop (`sh.kettu.remote-desktop`).
 // Builds the Rust workspace release binary (with embedded Swift bridge on macOS, DXGI/SendInput on
 // Windows), optionally merges arm64 + x86_64 via `lipo --universal`, and optionally packages an
-// isolated `Kettu Remote Desktop.app` helper bundle (`CFBundleIdentifier = sh.kettu.remote-desktop.helper`).
+// isolated `Yuyu Code Remote Desktop.app` helper bundle (`CFBundleIdentifier = com.anzhiyu.yuyucode.remote-desktop.helper`).
 //
 // Usage:
 //   node remote-desktop/build.mjs <destination directory> [--universal] [--name <filename>] [--app-bundle] [--debug]
@@ -25,9 +25,9 @@ import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-const BINARY_NAME = 'kettu-remote-desktop'
-const MAC_BUNDLE_NAME = 'Kettu Remote Desktop.app'
-const MAC_BUNDLE_ID = 'sh.kettu.remote-desktop.helper'
+const BINARY_NAME = 'yuyu-remote-desktop'
+const MAC_BUNDLE_NAME = 'Yuyu Code Remote Desktop.app'
+const MAC_BUNDLE_ID = 'com.anzhiyu.yuyucode.remote-desktop.helper'
 const SAFE_BINARY_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
 
 /**
@@ -114,8 +114,8 @@ function atomicCopyBinary(srcPath, destPath) {
 }
 
 /**
- * Materializes the isolated `Kettu Remote Desktop.app` macOS helper bundle so macOS TCC tracks
- * Screen Recording and Accessibility permissions independently under `sh.kettu.remote-desktop.helper`.
+ * Materializes the isolated `Yuyu Code Remote Desktop.app` macOS helper bundle so macOS TCC tracks
+ * Screen Recording and Accessibility permissions independently under `com.anzhiyu.yuyucode.remote-desktop.helper`.
  *
  * @param {string} binaryPath
  * @param {string} destinationDir
@@ -135,7 +135,7 @@ export function buildMacAppBundle(binaryPath, destinationDir, version) {
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>Kettu Remote Desktop</string>
+  <string>Yuyu Code Remote Desktop</string>
   <key>CFBundleExecutable</key>
   <string>${BINARY_NAME}</string>
   <key>CFBundleIdentifier</key>
@@ -143,7 +143,7 @@ export function buildMacAppBundle(binaryPath, destinationDir, version) {
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>Kettu Remote Desktop</string>
+  <string>Yuyu Code Remote Desktop</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -157,7 +157,7 @@ export function buildMacAppBundle(binaryPath, destinationDir, version) {
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>NSScreenCaptureUsageDescription</key>
-  <string>Kettu Remote Desktop captures your screen only while an authorized paired device is actively connected.</string>
+  <string>Yuyu Code Remote Desktop captures your screen only while you explicitly allow paired owner devices to view or control this Mac.</string>
 </dict>
 </plist>
 `

@@ -1,4 +1,4 @@
-//! Stdio JSON-line control messages exchanged between Kettu host and the Tier 3 plugin.
+//! Stdio JSON-line control messages exchanged between Yuyu Code host and the Tier 3 plugin.
 
 use crate::control::{DisplayInfo, PermissionsState};
 use serde::{Deserialize, Serialize};
@@ -30,7 +30,7 @@ pub enum PermissionKind {
     Accessibility,
 }
 
-/// Messages sent from the Kettu Host on `stdin` (one JSON object per line).
+/// Messages sent from the Yuyu Code Host on `stdin` (one JSON object per line).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum HostStdioMessage {

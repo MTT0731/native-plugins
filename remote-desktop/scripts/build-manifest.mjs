@@ -2,7 +2,7 @@
 // Generates and Ed25519-signs the independent multi-platform Tier 3 native plugin channel manifest
 // (`manifest.json`, schemaVersion 2) for `sh.kettu.remote-desktop`.
 //
-// Signing rules (matching Kettu's channel verifier):
+// Signing rules (matching Yuyu Code's channel verifier):
 //   - Entry binary signature: sign("${binaryName}\n" + binaryBytes, UPDATE_SIGNING_KEY)
 //   - Channel manifest signature: sign("kettu-native-plugin-channel-v1\n" + canonicalJson(unsigned), UPDATE_SIGNING_KEY)
 
@@ -10,18 +10,18 @@ import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'nod
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { releasePublicKey, signingLabel } from '../../release-key.mjs'
 
 export const CHANNEL_MANIFEST_SIGNING_DOMAIN = 'kettu-native-plugin-channel-v1\n'
 export const CHANNEL_SCHEMA_VERSION = 2
-export const DEFAULT_RELEASE_PUBLIC_KEY = 'mbjyfCLJHNberjr8TWr/k/YbSXQTTchNtEYaGqfS21I='
 export const DEFAULT_MIRROR_BASE_URL = 'https://yuyu-code-download.anzhiyu.com/native-plugins'
-export const DEFAULT_GITHUB_RELEASES_BASE_URL = 'https://github.com/KettuAI/plugins/releases/download'
-export const DEFAULT_SIGNING_IDENTITY = 'KettuAI · Team 5PY8L3B2PV'
+export const DEFAULT_GITHUB_RELEASES_BASE_URL = 'https://github.com/yuyu-works/native-plugins/releases/download'
+export const DEFAULT_SIGNING_IDENTITY = 'Yuyu Code · Team 6HR7NG45WU'
 const SAFE_VERSION_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]{1,64})?$/
 const MAX_RETAINED_ENTRIES = 16
 
 /**
- * Recursive deterministic JSON serialization matching Kettu's client verifier byte-for-byte.
+ * Recursive deterministic JSON serialization matching Yuyu Code's client verifier byte-for-byte.
  *
  * @param {unknown} value
  * @returns {string}
@@ -118,7 +118,7 @@ export function buildAndSignChannelManifest(options) {
   if (privateKey.asymmetricKeyType !== 'ed25519') {
     throw new Error('UPDATE_SIGNING_KEY must be an Ed25519 private key')
   }
-  const publicKey = toEd25519PublicKey(options.publicKeyRawBase64 ?? DEFAULT_RELEASE_PUBLIC_KEY)
+  const publicKey = toEd25519PublicKey(options.publicKeyRawBase64 ?? releasePublicKey())
 
   const mirrorBase = (options.mirrorBaseUrl ?? DEFAULT_MIRROR_BASE_URL).replace(/\/+$/, '')
   const githubBase = (options.githubBaseUrl ?? DEFAULT_GITHUB_RELEASES_BASE_URL).replace(/\/+$/, '')
@@ -168,11 +168,12 @@ export function buildAndSignChannelManifest(options) {
       maxProtocolVersion: meta.maxProtocolVersion,
       ...(meta.minKettuVersion ? { minKettuVersion: meta.minKettuVersion } : {}),
       signature: binarySignature.toString('base64'),
-      signingIdentity:
-        spec.signingIdentity ??
-        (spec.platform === 'darwin' ? DEFAULT_SIGNING_IDENTITY : 'KettuAI Release Signing Key'),
+      signingIdentity: signingLabel(
+        spec.signingIdentity,
+        spec.platform === 'darwin' ? DEFAULT_SIGNING_IDENTITY : 'Yuyu Code Release Signing Key',
+      ),
       license: meta.license,
-      notarized: spec.notarized ?? spec.platform === 'darwin',
+      notarized: spec.platform === 'darwin' && spec.notarized === true,
       locales: meta.locales,
       ...(meta.releaseNotes ? { releaseNotes: meta.releaseNotes } : {}),
     })

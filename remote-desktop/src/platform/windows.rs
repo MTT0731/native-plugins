@@ -1746,7 +1746,7 @@ impl PlatformBackend for WindowsBackend {
         let stop_bg = Arc::clone(&stop);
         let cfg_bg = Arc::clone(&cfg);
         std::thread::Builder::new()
-            .name("kettu-rd-dxgi".into())
+            .name("yuyu-rd-dxgi".into())
             .spawn(move || {
                 let _ = unsafe {
                     SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
@@ -1757,7 +1757,7 @@ impl PlatformBackend for WindowsBackend {
                 let mut dup: Option<DxgiDupSession> = match DxgiDupSession::open(current_display) {
                     Ok(s) => Some(s),
                     Err(err) => {
-                        eprintln!("[kettu-remote-desktop] DXGI open failed: {err}");
+                        eprintln!("[yuyu-remote-desktop] DXGI open failed: {err}");
                         last_open_err_log = Some(Instant::now());
                         None
                     }
@@ -1801,7 +1801,7 @@ impl PlatformBackend for WindowsBackend {
                                     .map(|t| t.elapsed() >= Duration::from_secs(5))
                                     .unwrap_or(true)
                                 {
-                                    eprintln!("[kettu-remote-desktop] DXGI reopen failed: {err}");
+                                    eprintln!("[yuyu-remote-desktop] DXGI reopen failed: {err}");
                                     last_open_err_log = Some(Instant::now());
                                 }
                                 None

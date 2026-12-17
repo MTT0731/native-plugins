@@ -1,7 +1,7 @@
 # Third-party notices
 
-The Remote Desktop plugin (`kettu-remote-desktop`) is built from the code below, besides its
-own, which is licensed under AGPL-3.0-only. `kettu-remote-desktop --licenses` prints this file.
+The Remote Desktop plugin (`yuyu-remote-desktop`) is built from the code below, besides its
+own, which is licensed under AGPL-3.0-only. `yuyu-remote-desktop --licenses` prints this file.
 Written by `scripts/third-party-notices.mjs` from `Cargo.lock`; do not edit it by hand.
 
 ## OpenH264

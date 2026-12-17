@@ -270,7 +270,7 @@ public typealias CaptureFrameCallback = @convention(c) (
 ) -> Void
 
 private final class SCCaptureSession: NSObject, SCStreamOutput, SCStreamDelegate {
-    private let queue = DispatchQueue(label: "sh.kettu.rd.capture", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "com.anzhiyu.yuyucode.rd.capture", qos: .userInteractive)
     private let callback: CaptureFrameCallback
     private let userData: UnsafeMutableRawPointer?
     private let lock = NSLock()
@@ -319,12 +319,12 @@ private final class SCCaptureSession: NSObject, SCStreamOutput, SCStreamDelegate
                 return
             }
             if let error {
-                fputs("[kettu-remote-desktop] SCShareableContent error: \(error.localizedDescription)\n", stderr)
+                fputs("[yuyu-remote-desktop] SCShareableContent error: \(error.localizedDescription)\n", stderr)
                 sem.signal()
                 return
             }
             guard let content, !content.displays.isEmpty else {
-                fputs("[kettu-remote-desktop] SCShareableContent returned 0 displays\n", stderr)
+                fputs("[yuyu-remote-desktop] SCShareableContent returned 0 displays\n", stderr)
                 sem.signal()
                 return
             }
@@ -337,14 +337,14 @@ private final class SCCaptureSession: NSObject, SCStreamOutput, SCStreamDelegate
             do {
                 try scStream.addStreamOutput(self, type: .screen, sampleHandlerQueue: self.queue)
             } catch {
-                fputs("[kettu-remote-desktop] SCStream.addStreamOutput error: \(error.localizedDescription)\n", stderr)
+                fputs("[yuyu-remote-desktop] SCStream.addStreamOutput error: \(error.localizedDescription)\n", stderr)
                 sem.signal()
                 return
             }
 
             scStream.startCapture { [weak self] startErr in
                 if let startErr {
-                    fputs("[kettu-remote-desktop] SCStream.startCapture error: \(startErr.localizedDescription)\n", stderr)
+                    fputs("[yuyu-remote-desktop] SCStream.startCapture error: \(startErr.localizedDescription)\n", stderr)
                 } else if let self {
                     self.lock.lock()
                     if !self.stopped {

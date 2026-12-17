@@ -1,5 +1,5 @@
 // @ts-check
-// 在 macOS 本机编译并执行 kettu-island 的原生 Swift 逻辑与 CoreAnimation 单元测试，
+// 在 macOS 本机编译并执行 yuyu-island 的原生 Swift 逻辑与 CoreAnimation 单元测试，
 // 仅依赖 Xcode / Command Line Tools 的 swiftc，不启动 Electron 或模拟器。
 
 import { spawnSync } from 'node:child_process'
@@ -15,12 +15,12 @@ const ARCHITECTURES = { arm64: 'arm64', x64: 'x86_64' }
 
 function main() {
   if (process.platform !== 'darwin') {
-    console.log(`kettu-island tests: macOS only, skipped on ${process.platform}`)
+    console.log(`yuyu-island tests: macOS only, skipped on ${process.platform}`)
     return 0
   }
   const arch = ARCHITECTURES[/** @type {keyof typeof ARCHITECTURES} */ (process.arch)]
   if (!arch) {
-    console.error(`kettu-island tests: unsupported arch ${process.arch}`)
+    console.error(`yuyu-island tests: unsupported arch ${process.arch}`)
     return 1
   }
 
@@ -37,9 +37,9 @@ function main() {
     .sort()
     .map((name) => join(testDir, name))
 
-  const work = mkdtempSync(join(tmpdir(), 'kettu-island-test-'))
+  const work = mkdtempSync(join(tmpdir(), 'yuyu-island-test-'))
   try {
-    const binary = join(work, 'kettu-island-tests')
+    const binary = join(work, 'yuyu-island-tests')
     const compile = spawnSync(
       'xcrun',
       [

@@ -140,7 +140,7 @@ impl PlatformBackend for SyntheticTestBackend {
         let stop_bg = Arc::clone(&stop);
         let cfg_bg = Arc::clone(&cfg);
         std::thread::Builder::new()
-            .name("kettu-rd-synthetic".into())
+            .name("yuyu-rd-synthetic".into())
             .spawn(move || {
                 let start = Instant::now();
                 let mut tick: u32 = 0;

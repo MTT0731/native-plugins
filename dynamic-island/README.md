@@ -1,16 +1,16 @@
 # Dynamic Island (`sh.kettu.dynamic-island`)
 
-Official Tier 3 native macOS plugin for Kettu. Renders a native Swift HUD anchored to the macOS
+Official Tier 3 native macOS plugin for Yuyu Code. Renders a native Swift HUD anchored to the macOS
 notch, the floating MacBook Pro pill cutout, or the top center of an external monitor's menu bar,
-and talks to Kettu's main process over stdio JSON Lines (`ISLAND_PROTOCOL = 4`).
+and talks to Yuyu Code's main process over stdio JSON Lines (`ISLAND_PROTOCOL = 4`).
 
-Because Dynamic Island lives in `KettuAI/plugins`, it is versioned, signed, notarized, and released
-independently from Kettu's main desktop releases (`tag: dynamic-island-v<version>`). Kettu checks
+Dynamic Island is versioned, signed, notarized, and released
+independently from Yuyu Code's main desktop releases (`tag: dynamic-island-v<version>`). Yuyu Code checks
 for compatible updates via the signed channel manifest (`minProtocolVersion <= hostProtocol <= maxProtocolVersion`).
 
 ## Build & Test (Standalone, macOS)
 
-No Electron, React, or Kettu main-repo checkout is required — only Node.js and Xcode / Command Line Tools:
+No Electron, React, or Yuyu Code main-repo checkout is required — only Node.js and Xcode / Command Line Tools:
 
 ```sh
 # Run Swift unit tests (cutout detection, layout, animations, protocol)
@@ -20,13 +20,12 @@ node dynamic-island/test.mjs
 node dynamic-island/build.mjs dynamic-island/out
 
 # Build universal (arm64 + x86_64) release binary
-node dynamic-island/build.mjs dynamic-island/out --universal --name kettu-island-darwin-universal
+node dynamic-island/build.mjs dynamic-island/out --universal --name yuyu-island-darwin-universal
 ```
 
-## Local Development with Kettu
+## Local Development with Yuyu Code
 
-When developing Kettu locally in the `KettuAI` workspace, Kettu automatically picks up
-`../plugins/dynamic-island/out/kettu-island` (or an explicit `KETTU_ISLAND_BIN` path).
+Point `KETTU_ISLAND_BIN` at the development build when starting the desktop client.
 
 Development debug flags via `KETTU_ISLAND_DEBUG` (comma-separated):
 
@@ -41,15 +40,15 @@ Development debug flags via `KETTU_ISLAND_DEBUG` (comma-separated):
 Example:
 
 ```sh
-KETTU_ISLAND_DEBUG=pill,log pnpm dev
+KETTU_ISLAND_BIN="$PWD/../native-plugins/dynamic-island/out/yuyu-island" KETTU_ISLAND_DEBUG=pill,log pnpm dev
 ```
 
-## Syncing Agent Icons & Theme Tokens from Kettu
+## Syncing Agent Icons & Theme Tokens from Yuyu Code
 
-Static dark-theme tokens and pre-rendered agent marks live under `dynamic-island/assets/`. When Kettu
-adds new agent marks or updates dark theme colors, refresh the snapshot from the `kettu/` repo:
+Static dark-theme tokens and pre-rendered agent marks live under `dynamic-island/assets/`. When Yuyu Code
+adds new agent marks or updates dark theme colors, refresh the snapshot from the desktop repository:
 
 ```sh
-cd ../kettu
-node tools/build/export-island-assets.mjs ../plugins/dynamic-island/assets
+cd ../yuyu-code
+node tools/build/export-island-assets.mjs ../native-plugins/dynamic-island/assets
 ```

@@ -109,25 +109,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b454d911ac55068f53495488d8ccd0646eaa540c033a28ee15b07838afafb01f"
 
 [[package]]
-name = "kettu-remote-desktop"
-version = "1.1.2"
-dependencies = [
- "bytes",
- "fast_image_resize",
- "jpeg-encoder",
- "openh264",
- "openh264-sys2",
- "rd-abr",
- "rd-ipc",
- "rd-protocol",
- "serde",
- "serde_json",
- "tokio",
- "windows",
- "yuvutils-rs",
-]
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -605,6 +586,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5b699b6503cd14c70b258eaffedd7ada5a781ea23206eeb9066736b99ba37af1"
 dependencies = [
  "num-traits",
+]
+
+[[package]]
+name = "yuyu-remote-desktop"
+version = "1.1.2"
+dependencies = [
+ "bytes",
+ "fast_image_resize",
+ "jpeg-encoder",
+ "openh264",
+ "openh264-sys2",
+ "rd-abr",
+ "rd-ipc",
+ "rd-protocol",
+ "serde",
+ "serde_json",
+ "tokio",
+ "windows",
+ "yuvutils-rs",
 ]
 
 [[package]]

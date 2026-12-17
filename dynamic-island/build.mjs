@@ -1,7 +1,7 @@
 // @ts-check
-// Standalone macOS builder for Kettu Dynamic Island (`kettu-island`).
+// Standalone macOS builder for Yuyu Code Dynamic Island (`yuyu-island`).
 // Compiles `Sources/*.swift` together with `Generated.swift` (produced from `assets/`)
-// using Xcode / Command Line Tools `swiftc`, with zero dependency on the Kettu main repository.
+// using Xcode / Command Line Tools `swiftc`, with zero dependency on the Yuyu Code main repository.
 //
 // Usage:
 //   node dynamic-island/build.mjs <destination directory> [--universal] [--name <filename>]
@@ -24,7 +24,7 @@ import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { generatedSwiftFromAssets } from './generate.mjs'
 
-const NAME = 'kettu-island'
+const NAME = 'yuyu-island'
 const MINIMUM_MACOS = '13.0'
 const ARCHITECTURES = { arm64: 'arm64', x64: 'x86_64' }
 const SAFE_BINARY_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/

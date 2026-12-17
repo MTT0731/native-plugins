@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { generateKeyPairSync, randomBytes, verify } from 'node:crypto'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
@@ -67,11 +67,11 @@ function resolveCompiledBinary() {
   }
   const ext = process.platform === 'win32' ? '.exe' : ''
   const candidates = [
-    path.join(RD_DIR, 'out', `kettu-remote-desktop${ext}`),
-    path.join(RD_DIR, 'out', 'kettu-remote-desktop-darwin-universal'),
-    path.join(RD_DIR, 'out', 'kettu-remote-desktop-win32-x64.exe'),
-    path.join(RD_DIR, 'target', 'release', `kettu-remote-desktop${ext}`),
-    path.join(RD_DIR, 'target', 'debug', `kettu-remote-desktop${ext}`),
+    path.join(RD_DIR, 'out', `yuyu-remote-desktop${ext}`),
+    path.join(RD_DIR, 'out', 'yuyu-remote-desktop-darwin-universal'),
+    path.join(RD_DIR, 'out', 'yuyu-remote-desktop-win32-x64.exe'),
+    path.join(RD_DIR, 'target', 'release', `yuyu-remote-desktop${ext}`),
+    path.join(RD_DIR, 'target', 'debug', `yuyu-remote-desktop${ext}`),
   ]
   return candidates.find((p) => existsSync(p)) ?? null
 }
@@ -80,7 +80,7 @@ test('remote-desktop native-plugin.json and Cargo.toml metadata stay in sync', (
   const meta = JSON.parse(readFileSync(path.join(RD_DIR, 'native-plugin.json'), 'utf8'))
   assert.equal(meta.id, 'sh.kettu.remote-desktop')
   assert.equal(meta.name, 'Remote Desktop')
-  assert.equal(meta.publisher, '@kettu-labs')
+  assert.equal(meta.publisher, '@yuyu-works')
   assert.equal(meta.official, true)
   assert.equal(meta.runtimeTier, 3)
   assert.equal(meta.category, 'desktop')
@@ -89,7 +89,11 @@ test('remote-desktop native-plugin.json and Cargo.toml metadata stay in sync', (
   assert.deepEqual(meta.permissions, ['remote.hosts', 'remote.stream', 'desktop.control'])
   assert.deepEqual(meta.platforms, ['darwin', 'win32'])
   assert.deepEqual(meta.arches, ['arm64', 'x64'])
-  assert.equal(meta.binaryName, 'kettu-remote-desktop')
+  assert.equal(meta.binaryName, 'yuyu-remote-desktop')
+  assert.equal(meta.assets.darwin.binaryName, meta.binaryName)
+  assert.equal(meta.assets.darwin.assetName, 'yuyu-remote-desktop-darwin-universal')
+  assert.equal(meta.assets.win32.binaryName, 'yuyu-remote-desktop.exe')
+  assert.equal(meta.assets.win32.assetName, 'yuyu-remote-desktop-win32-x64.exe')
   assert.equal(meta.minProtocolVersion, 4)
   assert.equal(meta.maxProtocolVersion, 4)
   assert.equal(meta.license, 'AGPL-3.0')
@@ -116,10 +120,10 @@ test('remote-desktop channel manifest builder signs multi-platform darwin + win3
     'base64url',
   ).toString('base64')
 
-  const work = mkdtempSync(path.join(tmpdir(), 'kettu-rd-manifest-'))
+  const work = mkdtempSync(path.join(tmpdir(), 'yuyu-rd-manifest-'))
   try {
-    const macPath = path.join(work, 'kettu-remote-desktop-darwin-universal')
-    const winPath = path.join(work, 'kettu-remote-desktop-win32-x64.exe')
+    const macPath = path.join(work, 'yuyu-remote-desktop-darwin-universal')
+    const winPath = path.join(work, 'yuyu-remote-desktop-win32-x64.exe')
     const macBytes = Buffer.from('fake-darwin-universal-binary-bytes')
     const winBytes = Buffer.from('fake-win32-x64-pe-binary-bytes')
     writeFileSync(macPath, macBytes)
@@ -143,26 +147,28 @@ test('remote-desktop channel manifest builder signs multi-platform darwin + win3
     const darwinEntry = v1.releases.find((r) => r.platforms.includes('darwin'))
     const winEntry = v1.releases.find((r) => r.platforms.includes('win32'))
     assert.ok(darwinEntry && winEntry)
-    assert.equal(darwinEntry.binaryName, 'kettu-remote-desktop')
+    assert.equal(darwinEntry.binaryName, 'yuyu-remote-desktop')
+    assert.equal(darwinEntry.signingIdentity, 'Yuyu Code · Team 6HR7NG45WU')
     assert.equal(darwinEntry.headless, false)
     assert.equal(darwinEntry.streamBus, true)
     assert.deepEqual(darwinEntry.permissions, ['remote.hosts', 'remote.stream', 'desktop.control'])
     assert.equal(
       darwinEntry.urls.github,
-      'https://github.com/KettuAI/plugins/releases/download/remote-desktop-v1.0.0/kettu-remote-desktop-darwin-universal',
+      'https://github.com/yuyu-works/native-plugins/releases/download/remote-desktop-v1.0.0/yuyu-remote-desktop-darwin-universal',
     )
-    assert.equal(winEntry.binaryName, 'kettu-remote-desktop.exe')
+    assert.equal(winEntry.binaryName, 'yuyu-remote-desktop.exe')
+    assert.equal(winEntry.signingIdentity, 'Yuyu Code Release Signing Key')
     assert.deepEqual(winEntry.arches, ['x64'])
     assert.equal(
       winEntry.urls.github,
-      'https://github.com/KettuAI/plugins/releases/download/remote-desktop-v1.0.0/kettu-remote-desktop-win32-x64.exe',
+      'https://github.com/yuyu-works/native-plugins/releases/download/remote-desktop-v1.0.0/yuyu-remote-desktop-win32-x64.exe',
     )
 
     // Verify per-binary Ed25519 signatures match `${binaryName}\n + bytes`.
     assert.equal(
       verify(
         null,
-        Buffer.concat([Buffer.from('kettu-remote-desktop\n', 'utf8'), macBytes]),
+        Buffer.concat([Buffer.from('yuyu-remote-desktop\n', 'utf8'), macBytes]),
         publicKey,
         Buffer.from(darwinEntry.signature, 'base64'),
       ),
@@ -171,7 +177,7 @@ test('remote-desktop channel manifest builder signs multi-platform darwin + win3
     assert.equal(
       verify(
         null,
-        Buffer.concat([Buffer.from('kettu-remote-desktop.exe\n', 'utf8'), winBytes]),
+        Buffer.concat([Buffer.from('yuyu-remote-desktop.exe\n', 'utf8'), winBytes]),
         publicKey,
         Buffer.from(winEntry.signature, 'base64'),
       ),
@@ -206,7 +212,7 @@ test('remote-desktop channel manifest builder signs multi-platform darwin + win3
 })
 
 test('remote-desktop sign-mac helpers parse identity and resolve notary keys', () => {
-  const work = mkdtempSync(path.join(tmpdir(), 'kettu-rd-sign-test-'))
+  const work = mkdtempSync(path.join(tmpdir(), 'yuyu-rd-sign-test-'))
   try {
     const samplePem = '-----BEGIN PRIVATE KEY-----\nTESTKEYDATA\n-----END PRIVATE KEY-----'
     const fromRaw = resolveNotaryKeyPath(samplePem, work)
@@ -215,29 +221,50 @@ test('remote-desktop sign-mac helpers parse identity and resolve notary keys', (
     assert.equal(readFileSync(fromB64, 'utf8'), `${samplePem}\n`)
 
     const id = parseDeveloperIdIdentity(
-      '  1) 0123456789ABCDEF0123456789ABCDEF01234567 "Developer ID Application: KettuAI (5PY8L3B2PV)"\n',
+      '  1) 0123456789ABCDEF0123456789ABCDEF01234567 "Developer ID Application: Test Publisher (6HR7NG45WU)"\n',
     )
     assert.deepEqual(id, {
       hash: '0123456789ABCDEF0123456789ABCDEF01234567',
-      name: 'Developer ID Application: KettuAI (5PY8L3B2PV)',
+      name: 'Developer ID Application: Test Publisher (6HR7NG45WU)',
     })
-    assert.equal(formatSigningIdentity(id.name), 'KettuAI · Team 5PY8L3B2PV')
+    assert.equal(formatSigningIdentity(id.name), 'Yuyu Code · Team 6HR7NG45WU')
+    assert.throws(() => formatSigningIdentity('Developer ID Application: Test (1234567890)'))
   } finally {
     rmSync(work, { recursive: true, force: true })
   }
 })
 
+if (process.platform === 'win32') {
+  test('remote-desktop Windows file properties match the installed binary', (t) => {
+    const binPath = resolveCompiledBinary()
+    if (!binPath) return t.skip('build the Windows binary first')
+    const version = JSON.parse(readFileSync(path.join(RD_DIR, 'native-plugin.json'), 'utf8')).version
+    const output = execFileSync('powershell.exe', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      '(Get-Item -LiteralPath $env:KETTU_RD_BIN).VersionInfo | Select-Object ProductName, FileDescription, OriginalFilename, ProductVersion | ConvertTo-Json -Compress',
+    ], { encoding: 'utf8', env: { ...process.env, KETTU_RD_BIN: binPath } })
+    assert.deepEqual(JSON.parse(output), {
+      ProductName: 'Yuyu Code',
+      FileDescription: 'Yuyu Code Remote Desktop',
+      OriginalFilename: 'yuyu-remote-desktop.exe',
+      ProductVersion: version,
+    })
+  })
+}
+
 test('remote-desktop binary E2E: stdio handshake, 0600 Stream Bus, H.264 avcC+IDR+delta, JPEG, read-only guard, and quit', async (t) => {
   const binPath = resolveCompiledBinary()
   if (!binPath) {
-    t.skip('kettu-remote-desktop binary not built yet; build via remote-desktop/build.mjs')
+    t.skip('yuyu-remote-desktop binary not built yet; build via remote-desktop/build.mjs')
     return
   }
 
   const workDir = mkdtempSync(path.join(tmpdir(), 'krd-e2e-'))
   const socketPath =
     process.platform === 'win32'
-      ? `\\\\.\\pipe\\kettu-rd-test-${randomBytes(8).toString('hex')}`
+      ? `\\\\.\\pipe\\yuyu-rd-test-${randomBytes(8).toString('hex')}`
       : path.join(workDir, 'bus.sock')
   const token = randomBytes(32)
   const tokenHex = token.toString('hex')
