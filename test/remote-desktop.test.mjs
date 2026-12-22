@@ -6,11 +6,13 @@ import net from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { buildMacAppBundle } from '../remote-desktop/build.mjs'
 import {
   buildAndSignChannelManifest,
   CHANNEL_MANIFEST_SIGNING_DOMAIN,
   CHANNEL_SCHEMA_VERSION,
   canonicalJson,
+  compareSemver,
 } from '../remote-desktop/scripts/build-manifest.mjs'
 import {
   formatSigningIdentity,
@@ -96,7 +98,12 @@ test('remote-desktop native-plugin.json and Cargo.toml metadata stay in sync', (
   assert.equal(meta.assets.win32.assetName, 'yuyu-remote-desktop-win32-x64.exe')
   assert.equal(meta.minProtocolVersion, 4)
   assert.equal(meta.maxProtocolVersion, 4)
+  assert.equal(meta.minKettuVersion, '0.1.72')
   assert.equal(meta.license, 'AGPL-3.0')
+  const licenseText = readFileSync(path.join(RD_DIR, 'LICENSE'), 'utf8')
+  assert.ok(licenseText.includes('GNU AFFERO GENERAL PUBLIC LICENSE'), 'remote-desktop must include AGPL-3.0 LICENSE')
+  const readmeText = readFileSync(path.join(RD_DIR, 'README.md'), 'utf8')
+  assert.ok(readmeText.includes('[AGPL-3.0](./LICENSE)'), 'remote-desktop README must link its own AGPL-3.0 LICENSE')
   assert.deepEqual(Object.keys(meta.locales).sort(), ['en', 'zh-CN'])
   assert.deepEqual(Object.keys(meta.releaseNotes).sort(), ['en', 'zh-CN'])
 
@@ -104,12 +111,16 @@ test('remote-desktop native-plugin.json and Cargo.toml metadata stay in sync', (
   const verMatch = /\[workspace\.package\][\s\S]*?version\s*=\s*"([^"]+)"/.exec(cargoToml)
   assert.ok(verMatch, 'Cargo.toml must declare [workspace.package] version')
   assert.equal(verMatch[1], meta.version, 'Cargo.toml version must match native-plugin.json')
+  // Yuyu Code compares versions with a build number as text, so 1.1.2+10 would not update 1.1.2+2.
+  assert.doesNotMatch(meta.version, /\+\d\d/, 'a build number has one digit')
 
   const stdioRs = readFileSync(path.join(RD_DIR, 'crates', 'rd-protocol', 'src', 'stdio.rs'), 'utf8')
   const protoMatch = /pub const PLUGIN_PROTOCOL_VERSION:\s*u32\s*=\s*(\d+);/.exec(stdioRs)
   assert.ok(protoMatch, 'stdio.rs must define PLUGIN_PROTOCOL_VERSION')
-  const proto = Number(protoMatch[1])
-  assert.ok(proto >= meta.minProtocolVersion && proto <= meta.maxProtocolVersion)
+  assert.equal(Number(protoMatch[1]), meta.maxProtocolVersion)
+  const minMatch = /pub const PLUGIN_MIN_PROTOCOL_VERSION:\s*u32\s*=\s*(\d+);/.exec(stdioRs)
+  assert.ok(minMatch, 'stdio.rs must define PLUGIN_MIN_PROTOCOL_VERSION')
+  assert.equal(Number(minMatch[1]), meta.minProtocolVersion)
 })
 
 test('remote-desktop channel manifest builder signs multi-platform darwin + win32 entries with Ed25519', () => {
@@ -206,6 +217,68 @@ test('remote-desktop channel manifest builder signs multi-platform darwin + win3
       v2.releases.map((r) => `${r.version}:${r.platforms[0]}`),
       ['1.1.0:darwin', '1.1.0:win32', '1.0.0:darwin', '1.0.0:win32'],
     )
+
+    // A new build of 1.1.0 goes before it. The mirror has it in the same folder under another name.
+    const rebuilt = buildAndSignChannelManifest({
+      binaries: [
+        { platform: 'darwin', binaryPath: macPath, notarized: true },
+        { platform: 'win32', binaryPath: winPath, notarized: false },
+      ],
+      version: '1.1.0+2',
+      privateKeyPem,
+      publicKeyRawBase64: rawPubBase64,
+      releasedAt: '2026-12-16T00:00:00Z',
+      previousReleases: v2.releases,
+    })
+    assert.deepEqual(
+      rebuilt.releases.map((r) => `${r.version}:${r.platforms[0]}`),
+      ['1.1.0+2:darwin', '1.1.0+2:win32', '1.1.0:darwin', '1.1.0:win32', '1.0.0:darwin', '1.0.0:win32'],
+    )
+    assert.equal(
+      rebuilt.releases[1].urls.github,
+      'https://github.com/yuyu-works/native-plugins/releases/download/remote-desktop-v1.1.0%2B2/yuyu-remote-desktop-win32-x64.exe',
+    )
+    const onMirror = rebuilt.releases.map((r) => new URL(r.urls.mirror).pathname)
+    assert.deepEqual(onMirror, [
+      '/native-plugins/sh.kettu.remote-desktop/v1.1.0/yuyu-remote-desktop-darwin-universal-b2',
+      '/native-plugins/sh.kettu.remote-desktop/v1.1.0/yuyu-remote-desktop-win32-x64-b2.exe',
+      '/native-plugins/sh.kettu.remote-desktop/v1.1.0/yuyu-remote-desktop-darwin-universal',
+      '/native-plugins/sh.kettu.remote-desktop/v1.1.0/yuyu-remote-desktop-win32-x64.exe',
+      '/native-plugins/sh.kettu.remote-desktop/v1.0.0/yuyu-remote-desktop-darwin-universal',
+      '/native-plugins/sh.kettu.remote-desktop/v1.0.0/yuyu-remote-desktop-win32-x64.exe',
+    ])
+    // The mirror serves an .exe from no other path than this.
+    const served = /^\/native-plugins\/[a-z0-9.-]+\/v[0-9]+\.[0-9]+\.[0-9]+\/[A-Za-z0-9][A-Za-z0-9._-]*\.exe$/
+    for (const exe of onMirror.filter((_, i) => i % 2)) assert.match(exe, served)
+  } finally {
+    rmSync(work, { recursive: true, force: true })
+  }
+})
+
+test('remote-desktop build numbers sort after their release and before the next one', () => {
+  const versions = ['1.1.2-rc.1', '1.1.2', '1.1.2+2', '1.1.2+10', '1.1.3-rc.1', '1.1.3']
+  for (const [i, a] of versions.entries()) {
+    for (const [j, b] of versions.entries()) {
+      assert.equal(compareSemver(a, b), Math.sign(i - j), `${a} against ${b}`)
+    }
+  }
+})
+
+test('remote-desktop helper bundle keeps "+" out of the versions macOS reads', () => {
+  const work = mkdtempSync(path.join(tmpdir(), 'yuyu-rd-bundle-'))
+  try {
+    const binary = path.join(work, 'binary')
+    writeFileSync(binary, 'test')
+    for (const [version, shown, build] of [
+      ['1.1.2+2', '1.1.2', '1.1.2.2'],
+      ['1.1.3', '1.1.3', '1.1.3'],
+    ]) {
+      const bundle = buildMacAppBundle(binary, work, version)
+      const plist = readFileSync(path.join(bundle, 'Contents', 'Info.plist'), 'utf8')
+      const value = (key) => new RegExp(`<key>${key}</key>\\s*<string>(.*)</string>`).exec(plist)?.[1]
+      assert.equal(value('CFBundleShortVersionString'), shown)
+      assert.equal(value('CFBundleVersion'), build)
+    }
   } finally {
     rmSync(work, { recursive: true, force: true })
   }
@@ -239,17 +312,22 @@ if (process.platform === 'win32') {
     const binPath = resolveCompiledBinary()
     if (!binPath) return t.skip('build the Windows binary first')
     const version = JSON.parse(readFileSync(path.join(RD_DIR, 'native-plugin.json'), 'utf8')).version
+    const [major, minor, patch, build = 0] = version.split(/[.+]/).map(Number)
     const output = execFileSync('powershell.exe', [
       '-NoProfile',
       '-NonInteractive',
       '-Command',
-      '(Get-Item -LiteralPath $env:KETTU_RD_BIN).VersionInfo | Select-Object ProductName, FileDescription, OriginalFilename, ProductVersion | ConvertTo-Json -Compress',
+      '(Get-Item -LiteralPath $env:KETTU_RD_BIN).VersionInfo | Select-Object ProductName, FileDescription, OriginalFilename, ProductVersion, FileMajorPart, FileMinorPart, FileBuildPart, FilePrivatePart | ConvertTo-Json -Compress',
     ], { encoding: 'utf8', env: { ...process.env, KETTU_RD_BIN: binPath } })
     assert.deepEqual(JSON.parse(output), {
       ProductName: 'Yuyu Code',
       FileDescription: 'Yuyu Code Remote Desktop',
       OriginalFilename: 'yuyu-remote-desktop.exe',
       ProductVersion: version,
+      FileMajorPart: major,
+      FileMinorPart: minor,
+      FileBuildPart: patch,
+      FilePrivatePart: build,
     })
   })
 }
@@ -447,7 +525,9 @@ test('remote-desktop binary E2E: stdio handshake, 0600 Stream Bus, H.264 avcC+ID
     await waitFor(() => stdioMsgs.some((m) => m.type === 'rd.ready'), 5000, 'rd.ready')
     const expectedMeta = JSON.parse(readFileSync(path.join(RD_DIR, 'native-plugin.json'), 'utf8'))
     const ready = stdioMsgs.find((m) => m.type === 'rd.ready')
-    assert.equal(ready.version, expectedMeta.version)
+    assert.equal(ready.version, expectedMeta.version.split('+')[0])
+    assert.equal(ready.protocolVersion, 4)
+    assert.deepEqual(ready.capabilities, ['input.releaseAll', 'control.skipUnknown'])
     assert.equal(ready.permissions.screenRecording, true)
     assert.equal(ready.permissions.accessibility, true)
     assert.ok(Array.isArray(ready.displays) && ready.displays.length >= 1)
@@ -602,6 +682,16 @@ test('remote-desktop binary E2E: stdio handshake, 0600 Stream Bus, H.264 avcC+ID
       'Read-only mode MUST ignore input events',
     )
 
+    // A message and a value only a newer app has are passed over, and the steps below still work.
+    busSocket.write(encodeBusFrame(FRAME_DATA, 2, encodeControlMsg({ type: 'clipboard.offer' })))
+    busSocket.write(
+      encodeBusFrame(
+        FRAME_DATA,
+        2,
+        encodeControlMsg({ type: 'session.setQuality', quality: 'cinema' }),
+      ),
+    )
+
     // 7. Elevate to `control` mode -> mouseMoveRel emits cursor.state, text/key succeed cleanly
     busSocket.write(
       encodeBusFrame(FRAME_DATA, 2, encodeControlMsg({ type: 'session.setMode', mode: 'control' })),
@@ -725,5 +815,40 @@ test('remote-desktop binary E2E: stdio handshake, 0600 Stream Bus, H.264 avcC+ID
     busSocket?.destroy()
     server.close()
     rmSync(workDir, { recursive: true, force: true })
+  }
+})
+
+test('remote-desktop binary names the protocol versions it speaks before it refuses a handshake', async (t) => {
+  const binPath = resolveCompiledBinary()
+  if (!binPath) {
+    t.skip('yuyu-remote-desktop binary not built yet; build via remote-desktop/build.mjs')
+    return
+  }
+  const child = spawn(binPath, ['--synthetic-test-source'], { stdio: ['pipe', 'pipe', 'ignore'] })
+  const timer = setTimeout(() => child.kill('SIGKILL'), 5000)
+  try {
+    let stdout = ''
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString('utf8')
+    })
+    const closed = new Promise((resolve) => {
+      child.once('close', (code) => resolve(code))
+    })
+    const handshake = {
+      type: 'kettu.handshake',
+      protocolVersion: 99,
+      pluginId: 'sh.kettu.remote-desktop',
+    }
+    child.stdin.write(`${JSON.stringify(handshake)}\n`)
+    assert.equal(await closed, 0)
+    assert.deepEqual(
+      stdout
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line)),
+      [{ type: 'rd.error', code: 'protocol_unsupported', min: 4, max: 4 }],
+    )
+  } finally {
+    clearTimeout(timer)
   }
 })

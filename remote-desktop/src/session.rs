@@ -38,6 +38,8 @@ const NOTICE_RATE_LIMIT: Duration = Duration::from_secs(3);
 const STATIC_REFINE_DELAY: Duration = Duration::from_millis(300);
 const STATS_REPORT_INTERVAL: Duration = Duration::from_secs(1);
 const MAX_ENCODER_IN_FLIGHT: u32 = 2;
+/// Skipped control messages logged for each stream; a newer host may send one with every input.
+const MAX_LOGGED_SKIPS: u32 = 8;
 
 #[derive(Debug, Clone)]
 struct StartParams {
@@ -56,6 +58,7 @@ enum StreamRole {
     Control {
         viewer_key: String,
         decoder: ControlMessageDecoder,
+        skipped: u32,
     },
     Video {
         viewer_key: String,
@@ -221,6 +224,7 @@ impl SessionManager {
                     StreamRole::Control {
                         viewer_key: viewer_key.clone(),
                         decoder: ControlMessageDecoder::new(),
+                        skipped: 0,
                     },
                 );
                 let entry = self
@@ -281,7 +285,22 @@ impl SessionManager {
             Some(StreamRole::Control {
                 viewer_key,
                 decoder,
-            }) => match decoder.push::<HostControlMessage>(data) {
+                skipped,
+            }) => match decoder.push_skipping::<HostControlMessage>(data, |kind, reason| {
+                // Without its start a viewer would wait for ever, so it is told instead.
+                if kind == "session.start" {
+                    return false;
+                }
+                *skipped = skipped.saturating_add(1);
+                if *skipped <= MAX_LOGGED_SKIPS {
+                    let kind: String = kind.chars().take(64).collect();
+                    let reason: String = reason.chars().take(200).collect();
+                    eprintln!(
+                        "[yuyu-remote-desktop] skipped control message {kind:?} on stream {stream_id}: {reason:?}"
+                    );
+                }
+                true
+            }) {
                 Ok(msgs) => (viewer_key.clone(), msgs),
                 Err(err) => {
                     eprintln!(
@@ -2136,6 +2155,7 @@ mod tests {
         fn cursor_state(&self, _display_id: u32) -> Option<(f64, f64, bool, CursorShape)> {
             None
         }
+        fn release_all_inputs(&self) {}
         fn inject_input(
             &self,
             _display_id: u32,
@@ -2482,6 +2502,7 @@ mod tests {
         fn cursor_state(&self, _display_id: u32) -> Option<(f64, f64, bool, CursorShape)> {
             None
         }
+        fn release_all_inputs(&self) {}
         fn inject_input(
             &self,
             _display_id: u32,
@@ -2649,15 +2670,15 @@ mod tests {
     }
 
     struct TrackingInputBackend {
-        tracker: Mutex<crate::win_input::WindowsInputTracker>,
+        tracker: Mutex<crate::input_tracker::WindowsInputTracker>,
         release_calls: AtomicU32,
-        injected_key_events: Mutex<Vec<crate::win_input::WinKeyEvent>>,
+        injected_key_events: Mutex<Vec<crate::input_tracker::WinKeyEvent>>,
     }
 
     impl TrackingInputBackend {
         fn new() -> Arc<Self> {
             Arc::new(Self {
-                tracker: Mutex::new(crate::win_input::WindowsInputTracker::new()),
+                tracker: Mutex::new(crate::input_tracker::WindowsInputTracker::new()),
                 release_calls: AtomicU32::new(0),
                 injected_key_events: Mutex::new(Vec::new()),
             })
@@ -2836,6 +2857,22 @@ mod tests {
             .await
             .unwrap();
         wait_cond(|| backend.has_held()).await;
+
+        // A message from a newer host must not end the stream that the rest of this test uses.
+        server_io
+            .write_all(
+                &encode_bus_frame(&BusFrame {
+                    frame_type: BusFrameType::Data,
+                    stream_id: 2,
+                    payload: Bytes::from(
+                        encode_control_message(&serde_json::json!({"type": "clipboard.offer"}))
+                            .unwrap(),
+                    ),
+                })
+                .unwrap(),
+            )
+            .await
+            .unwrap();
 
         // 1. Explicit `input.releaseAll` (blur / capture-off) clears held modifiers.
         server_io
