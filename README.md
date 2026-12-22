@@ -34,8 +34,8 @@ KETTU_RD_BIN=remote-desktop/out/yuyu-remote-desktop \
 
 ## 问题和改动
 
-问题请提 Issue。代码以鱼鱼 Code 的内部仓库为准，这里随每次发版更新。
+问题请提 Issue。代码以 [yuyu-works/market](https://github.com/yuyu-works/market) 的 `plugins/` 为准，这里随每次发版更新。
 
 ## English
 
-The source of Yuyu Code's two native plugins: Dynamic Island (`dynamic-island/`, macOS, Swift) and Remote Desktop (`remote-desktop/`, macOS and Windows, Rust). They are modified from Kettu's [KettuAI/plugins](https://github.com/KettuAI/plugins); see `NOTICE.md`. The commands above build and test them. Both are licensed under AGPL-3.0-only. Remote Desktop links in OpenH264, compiled from source; its BSD-2-Clause license and those of the Rust crates are in `remote-desktop/THIRD_PARTY_NOTICES.md`, which `yuyu-remote-desktop --licenses` prints. This repository follows Yuyu Code's internal one and is updated with each release; issues are welcome.
+The source of Yuyu Code's two native plugins: Dynamic Island (`dynamic-island/`, macOS, Swift) and Remote Desktop (`remote-desktop/`, macOS and Windows, Rust). They are modified from Kettu's [KettuAI/plugins](https://github.com/KettuAI/plugins); see `NOTICE.md`. The commands above build and test them. Both are licensed under AGPL-3.0-only. Remote Desktop links in OpenH264, compiled from source; its BSD-2-Clause license and those of the Rust crates are in `remote-desktop/THIRD_PARTY_NOTICES.md`, which `yuyu-remote-desktop --licenses` prints. This repository follows `plugins/` in [yuyu-works/market](https://github.com/yuyu-works/market) and is updated with each release; issues are welcome.

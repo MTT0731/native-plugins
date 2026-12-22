@@ -52,3 +52,7 @@ adds new agent marks or updates dark theme colors, refresh the snapshot from the
 cd ../yuyu-code
 node tools/build/export-island-assets.mjs ../native-plugins/dynamic-island/assets
 ```
+
+## License
+
+[AGPL-3.0](./LICENSE) (native macOS Swift helper `yuyu-island` is licensed under `AGPL-3.0`).
